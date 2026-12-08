@@ -1,0 +1,21 @@
+# Compiled Java bytecode & build artifacts
+out/
+out-test/
+*.class
+sources.txt
+
+# Local IDE / editor metadata
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS & temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak
