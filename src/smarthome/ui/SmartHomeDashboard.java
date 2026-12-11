@@ -2,6 +2,7 @@ package smarthome.ui;
 
 import smarthome.model.SmartHomeState;
 import smarthome.model.SmartHomeState.NavSection;
+import smarthome.voice.VoiceControlService;
 
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
@@ -37,6 +38,7 @@ import java.awt.image.BufferedImage;
 public class SmartHomeDashboard extends JFrame {
 
     private final SmartHomeState state;
+    private final VoiceControlService voiceService;
     private final CardLayout cardLayout;
     private final JPanel cardsContainer;
 
@@ -44,6 +46,7 @@ public class SmartHomeDashboard extends JFrame {
     private SummaryCard fanSummary;
     private SummaryCard acSummary;
     private SummaryCard energySummary;
+    private SmartHome3DView view3D;
     private Timer simulationTimer;
 
     public SmartHomeDashboard() {
@@ -53,6 +56,7 @@ public class SmartHomeDashboard extends JFrame {
     public SmartHomeDashboard(final SmartHomeState initialState) {
         super("Smart Home Appliance Controller Simulator");
         this.state = initialState;
+        this.voiceService = new VoiceControlService(initialState);
 
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         setIconImage(createAppIcon());
@@ -63,6 +67,10 @@ public class SmartHomeDashboard extends JFrame {
                 if (simulationTimer != null) {
                     simulationTimer.stop();
                 }
+                if (view3D != null) {
+                    view3D.getCanvas3D().stopAnimation();
+                }
+                voiceService.dispose();
                 state.saveNow();
             }
         });
@@ -99,7 +107,9 @@ public class SmartHomeDashboard extends JFrame {
         cardsContainer = new JPanel(cardLayout);
         cardsContainer.setOpaque(false);
 
+        view3D = new SmartHome3DView(state, voiceService);
         cardsContainer.add(buildMainDashboardView(), NavSection.DASHBOARD.name());
+        cardsContainer.add(view3D, NavSection.HOME_3D.name());
         cardsContainer.add(SecondaryViews.createApplianceManagementView(state), NavSection.APPLIANCES.name());
         cardsContainer.add(SecondaryViews.createEnergyDetailView(state), NavSection.ENERGY.name());
         cardsContainer.add(SecondaryViews.createSchedulerView(state), NavSection.SCHEDULER.name());
@@ -132,10 +142,23 @@ public class SmartHomeDashboard extends JFrame {
         simulationTimer.start();
     }
 
+    public void startVoiceAssistantIfSupported() {
+        if (voiceService != null && voiceService.isSpeechEngineSupported()) {
+            voiceService.startListening();
+            voiceService.speakIntroduction();
+        }
+    }
+
     @Override
     public void dispose() {
         if (simulationTimer != null) {
             simulationTimer.stop();
+        }
+        if (view3D != null) {
+            view3D.getCanvas3D().stopAnimation();
+        }
+        if (voiceService != null) {
+            voiceService.dispose();
         }
         super.dispose();
     }
@@ -205,7 +228,8 @@ public class SmartHomeDashboard extends JFrame {
         bGbc.insets = new Insets(0, 0, 0, 0);
         bottomRow.add(quickPanel, bGbc);
 
-        // Row 3: Decorative Footer
+        // Row 3: Voice Assistant Bar + Row 4: Decorative Footer
+        VoiceAssistantBar voiceBar = new VoiceAssistantBar(voiceService);
         JPanel footer = createBottomFooter();
 
         GridBagConstraints gbc = new GridBagConstraints();
@@ -225,10 +249,16 @@ public class SmartHomeDashboard extends JFrame {
 
         gbc.gridy = 2;
         gbc.weighty = 0.34;
-        gbc.insets = new Insets(0, 0, 4, 0);
+        gbc.insets = new Insets(0, 0, 6, 0);
         view.add(bottomRow, gbc);
 
         gbc.gridy = 3;
+        gbc.weighty = 0.0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = new Insets(0, 0, 4, 0);
+        view.add(voiceBar, gbc);
+
+        gbc.gridy = 4;
         gbc.weighty = 0.0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.insets = new Insets(0, 0, 0, 0);

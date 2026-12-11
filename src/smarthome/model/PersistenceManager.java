@@ -177,6 +177,10 @@ public class PersistenceManager {
             }
             currency = "₹";
         }
+        String assistantName = settingsProps.getProperty("voice.assistantName", "Nova").trim();
+        if (assistantName.isEmpty()) {
+            assistantName = "Nova";
+        }
 
         EnergyMonitor monitor = manager.getEnergyMonitor();
         try {
@@ -209,6 +213,7 @@ public class PersistenceManager {
         // Construct state wired to this PersistenceManager WITHOUT auto-triggering schedules during load
         SmartHomeState state = new SmartHomeState(manager, this, false);
         state.restoreUiSettingsSilently(simActive, liveClock, stepSec);
+        state.restoreAssistantNameSilently(assistantName);
 
         // Load schedules (or default schedules if schedules.properties doesn't exist yet)
         if (hasSchedules) {
@@ -457,6 +462,7 @@ public class PersistenceManager {
         props.setProperty("simulation.stepSeconds", String.valueOf(state.getSimulationStepSeconds()));
         props.setProperty("energy.tariffPerKwh", String.valueOf(state.getRatePerKwh()));
         props.setProperty("energy.currencySymbol", state.getCurrencySymbol());
+        props.setProperty("voice.assistantName", state.getAssistantName());
         props.setProperty("simClock.year", String.valueOf(cal.get(Calendar.YEAR)));
         props.setProperty("simClock.month", String.valueOf(cal.get(Calendar.MONTH) + 1));
         props.setProperty("simClock.day", String.valueOf(cal.get(Calendar.DAY_OF_MONTH)));

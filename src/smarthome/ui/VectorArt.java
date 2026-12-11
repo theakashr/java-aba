@@ -121,6 +121,28 @@ public final class VectorArt {
                 g.fill(p);
                 break;
             }
+            case HOME_3D: {
+                // Crisp 3D isometric cube icon
+                double cx = x + s * 0.50;
+                double cy = y + s * 0.50;
+                double rx = s * 0.36;
+                double ry = s * 0.19;
+                double h = s * 0.36;
+                Path2D cube = new Path2D.Double();
+                cube.moveTo(cx, cy - h * 0.95);
+                cube.lineTo(cx + rx, cy - h * 0.95 + ry);
+                cube.lineTo(cx + rx, cy + h * 0.55);
+                cube.lineTo(cx, cy + h * 0.55 + ry);
+                cube.lineTo(cx - rx, cy + h * 0.55);
+                cube.lineTo(cx - rx, cy - h * 0.95 + ry);
+                cube.closePath();
+                g.setStroke(new BasicStroke((float) Math.max(1.4, s * 0.10), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g.draw(cube);
+                g.draw(new Line2D.Double(cx - rx, cy - h * 0.95 + ry, cx, cy - h * 0.95 + ry * 2.0));
+                g.draw(new Line2D.Double(cx + rx, cy - h * 0.95 + ry, cx, cy - h * 0.95 + ry * 2.0));
+                g.draw(new Line2D.Double(cx, cy - h * 0.95 + ry * 2.0, cx, cy + h * 0.55 + ry));
+                break;
+            }
             case APPLIANCES: {
                 double pad = s * 0.14;
                 double box = s * 0.31;

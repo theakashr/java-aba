@@ -21,6 +21,7 @@ public class SmartHomeState {
 
     public enum NavSection {
         DASHBOARD("Dashboard"),
+        HOME_3D("3D Home"),
         APPLIANCES("Appliance Management"),
         ENERGY("Energy Monitoring"),
         SCHEDULER("Scheduler"),
@@ -54,6 +55,7 @@ public class SmartHomeState {
     private double simulationStepSeconds = 15.0; // 15 simulated seconds per real 1s tick
     private int selectedChartIndex = -1; // -1 auto-tracks the latest simulated point
     private int ticksSinceLastEnergySave = 0;
+    private String assistantName = "Nova";
 
     public SmartHomeState() {
         this(SmartHomeManager.createDefaultHome(), null, true);
@@ -99,6 +101,25 @@ public class SmartHomeState {
         this.liveClockEnabled = liveClockEnabled;
         if (simulationStepSeconds > 0.0) {
             this.simulationStepSeconds = simulationStepSeconds;
+        }
+    }
+
+    public void restoreAssistantNameSilently(String name) {
+        if (name != null && !name.trim().isEmpty()) {
+            this.assistantName = name.trim();
+        }
+    }
+
+    public String getAssistantName() {
+        return assistantName;
+    }
+
+    public void setAssistantName(String name) {
+        String clean = (name == null || name.trim().isEmpty()) ? "Nova" : name.trim();
+        if (!clean.equals(this.assistantName)) {
+            this.assistantName = clean;
+            persistSettings();
+            notifyListeners();
         }
     }
 
@@ -339,6 +360,7 @@ public class SmartHomeState {
         this.simulationStepSeconds = 15.0;
         this.selectedChartIndex = -1;
         this.ticksSinceLastEnergySave = 0;
+        this.assistantName = "Nova";
         scheduler.syncClockBaseline(getActiveClockCopy());
 
         saveNow();
@@ -518,6 +540,24 @@ public class SmartHomeState {
         manager.setACMode(SmartHomeManager.AC_ID, mode);
         persistAppliancesAndEnergy();
         notifyListeners();
+    }
+
+    /**
+     * Toggles any registered appliance (built-in or custom) by ID and persists state.
+     */
+    public boolean setApplianceOn(String id, boolean on) {
+        try {
+            if (on) {
+                manager.switchOn(id);
+            } else {
+                manager.switchOff(id);
+            }
+            persistAppliancesAndEnergy();
+            notifyListeners();
+            return true;
+        } catch (InvalidSettingException ex) {
+            return false;
+        }
     }
 
     public boolean trySetAcMode(Component parent, ACMode mode) {

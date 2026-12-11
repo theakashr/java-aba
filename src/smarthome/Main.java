@@ -31,6 +31,7 @@ public class Main {
                 final SmartHomeState restoredState = persistence.loadApplicationState();
                 final SmartHomeDashboard dashboard = new SmartHomeDashboard(restoredState);
                 dashboard.setVisible(true);
+                dashboard.startVoiceAssistantIfSupported();
 
                 final String warning = persistence.consumeRecoveryWarningSummary();
                 if (warning != null) {
